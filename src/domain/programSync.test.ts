@@ -8,7 +8,7 @@ const T1 = '2026-10-05T10:00:00.000Z'
 const T2 = '2026-10-05T11:00:00.000Z'
 
 const block = { ...addExerciseToDay(createBlock(2, 4), 0, 'barbell-bench-press'), completedIds: ['w1-d1'] }
-const snapshot = (updatedAt: string, overrides: Partial<ProgramSnapshot> = {}): ProgramSnapshot => ({ block, customExercises: [{ id: 'custom-dips', name: 'Dips', category: 'Chest' }], hiddenExerciseIds: ['pull-ups'], feedback: [], updatedAt, ...overrides })
+const snapshot = (updatedAt: string, overrides: Partial<ProgramSnapshot> = {}): ProgramSnapshot => ({ block, customExercises: [{ id: 'custom-dips', name: 'Dips', category: 'Chest' }], hiddenExerciseIds: ['pull-ups'], feedback: [], updatedAt, blockClearedAt: null, ...overrides })
 const local = (overrides: Partial<SavedWorkoutState> = {}): SavedWorkoutState => ({ ...emptyState(), block, programUpdatedAt: T1, ...overrides })
 
 /** A tiny stand-in for the Supabase client: one stored row, plus spies for what was written. */
@@ -142,4 +142,55 @@ describe('running a sync', () => {
     expect(await runProgramSync(fakeClient(null, { pullError: 'offline' }).client, 'user-1', local(), T2)).toEqual({ kind: 'error', message: 'offline' })
     expect(await runProgramSync(fakeClient(null, { pushError: 'denied' }).client, 'user-1', local(), T2)).toEqual({ kind: 'error', message: 'denied' })
   })
+})
+
+describe('a deliberate New block (tombstone)', () => {
+  const T3 = '2026-10-05T12:00:00.000Z'
+  const cleared = (overrides: Partial<SavedWorkoutState> = {}) => local({ block: null, customExercises: [], hiddenExerciseIds: [], programUpdatedAt: T3, blockClearedAt: T3, ...overrides })
+  const emptyCloud = { block: null, customExercises: [], hiddenExerciseIds: [] }
+
+  it('a local clear newer than a real cloud program is pushed, not undone', async () => {
+    expect(decideSync(T3, false, snapshot(T2), T3)).toBe('push')
+    const { client, upsert } = fakeClient(stored(snapshot(T2)))
+    expect(await runProgramSync(client, 'user-1', cleared(), T3)).toEqual({ kind: 'pushed', updatedAt: T3 })
+    expect(upsert.mock.calls[0][0].payload).toMatchObject({ block: null, blockClearedAt: T3, updatedAt: T3 })
+  })
+
+  it('a clear is pushed when the cloud has no copy at all', () => expect(decideSync(T3, false, null, T3)).toBe('push'))
+
+  it('a remote clear newer than a real local program clears this device too', async () => {
+    const remote = snapshot(T3, { ...emptyCloud, blockClearedAt: T3 })
+    expect(decideSync(T2, true, remote)).toBe('adopt')
+    expect(decideSync(null, true, remote)).toBe('adopt')
+    const { client, upsert } = fakeClient(stored(remote))
+    const outcome = await runProgramSync(client, 'user-1', local({ programUpdatedAt: T2 }), T3)
+    expect(outcome).toEqual({ kind: 'adopted', snapshot: remote })
+    expect(upsert).not.toHaveBeenCalled()
+    const applied = applyProgramSnapshot(local({ programUpdatedAt: T2 }), remote)
+    expect(applied.block).toBeNull()
+    expect(applied.blockClearedAt).toBe(T3)
+  })
+
+  it('a remote clear older than local edits does not wipe a newer local program', () => {
+    expect(decideSync(T3, true, snapshot(T1, { ...emptyCloud, blockClearedAt: T1 }))).toBe('push')
+  })
+
+  it('a fresh empty device with no tombstone still adopts a real cloud program', async () => {
+    expect(decideSync(T3, false, snapshot(T2))).toBe('adopt')
+    const { client } = fakeClient(stored(snapshot(T2)))
+    expect(await runProgramSync(client, 'user-1', emptyState(), T3)).toEqual({ kind: 'adopted', snapshot: snapshot(T2) })
+  })
+
+  it('the same tombstone on both sides needs nothing', () => {
+    expect(decideSync(T3, false, snapshot(T3, { ...emptyCloud, blockClearedAt: T3 }), T3)).toBe('none')
+  })
+
+  it('a cloud snapshot saved before tombstones parses with a null tombstone, and a tombstone must be a datetime', () => {
+    const { blockClearedAt: _omit, ...legacy } = stored(snapshot(T1))
+    expect(parseProgramSnapshot(legacy)?.blockClearedAt).toBeNull()
+    expect(parseProgramSnapshot(stored(snapshot(T1, { blockClearedAt: 'yesterday' })))).toBeNull()
+    expect(parseProgramSnapshot(stored(snapshot(T3, { ...emptyCloud, blockClearedAt: T3 })))?.blockClearedAt).toBe(T3)
+  })
+
+  it('a tombstone is not program content', () => expect(hasProgramContent(cleared())).toBe(false))
 })

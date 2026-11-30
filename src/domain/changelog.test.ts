@@ -30,8 +30,12 @@ describe('changelog', () => {
     expect(changelog.find((e) => e.version === '0.2.1')!.notes.join(' ')).toContain('heaviest dumbbell')
   })
 
-  it('announces the warm-up simplification in the latest notes', () => {
-    expect(changelog[0].notes.join(' ')).toContain('Simpler warm-ups')
+  it('keeps the 0.3.0 entry announcing the warm-up simplification', () => {
+    expect(changelog.find((e) => e.version === '0.3.0')!.notes.join(' ')).toContain('Simpler warm-ups')
+  })
+
+  it('announces the New block fix in the latest notes', () => {
+    expect(changelog[0].notes.join(' ')).toContain('tapping New block no longer bounces')
   })
 
   it('keeps the 0.1.0 entry announcing What’s New and the changelog', () => {
