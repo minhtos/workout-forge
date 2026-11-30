@@ -165,7 +165,12 @@ function App() {
     const current = stateRef.current
     if (current.ownerId === userId) return
     // A tombstone made while signed out must never be pushed into the account this device is joining.
-    if (current.ownerId === null) { setState({ ...current, ownerId: userId, blockClearedAt: null }); return }
+    if (current.ownerId === null) {
+      if (current.blockClearedAt) adoptingRemote.current = true
+      // Clearing the tombstone changes the signature; it is not a user edit, so the stamp effect must not re-stamp it as newer than the cloud.
+      setState({ ...current, ownerId: userId, blockClearedAt: null })
+      return
+    }
     archiveWorkoutState(current)
     if (signatureOf(emptyState()) !== signatureOf(current)) adoptingRemote.current = true
     setState({ ...emptyState(), ownerId: userId })
@@ -433,8 +438,8 @@ function App() {
   }
   function newBlock() {
     if (block?.locked && upcoming && !window.confirm('Replace the current block? Your logged history is kept, but this block\'s progress is lost.')) return
-    // Only discarding a real block leaves a tombstone; with no block there is nothing to tell other devices to drop.
-    setState({ ...state, block: null, activeSession: null, blockClearedAt: block ? new Date().toISOString() : state.blockClearedAt ?? null })
+    // Only discarding a block that counts as work (started, or with an exercise chosen) leaves a tombstone; a blank draft has nothing to tell other devices to drop.
+    setState({ ...state, block: null, activeSession: null, blockClearedAt: hasProgramContent({ block, customExercises: [], hiddenExerciseIds: [] }) ? new Date().toISOString() : state.blockClearedAt ?? null })
     setSetupIntent(null)
     setNow(new Date())
     setView('setup')

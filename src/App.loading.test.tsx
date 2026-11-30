@@ -21,7 +21,7 @@ const loggedSet = { id: '550e8400-e29b-41d4-a716-446655440000-1', sessionId: '55
 const snapshot = { version: 1, updatedAt: '2026-10-01T00:00:00.000Z', block: lockedBlock, customExercises: [], hiddenExerciseIds: [], feedback: [] }
 
 /** A stand-in Supabase client: one signed-in (or not) session, and a program row the test decides when to deliver. */
-function mockClient({ signedIn, program, sessions = [] }: { signedIn: boolean; program: () => Promise<Reply>; sessions?: unknown[] }) {
+function mockClient({ signedIn, program, sessions = [], upsert = () => Promise.resolve({ error: null }) }: { signedIn: boolean; program: () => Promise<Reply>; sessions?: unknown[]; upsert?: (row: unknown) => Promise<{ error: null }> }) {
   const empty = { select: () => ({ eq: () => ({ order: () => Promise.resolve({ data: sessions, error: null }) }) }), upsert: () => Promise.resolve({ error: null }) }
   mocks.client = {
     auth: {
@@ -29,7 +29,7 @@ function mockClient({ signedIn, program, sessions = [] }: { signedIn: boolean; p
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
       signOut: () => Promise.resolve({ error: null }),
     },
-    from: (table: string) => table === 'user_programs' ? { select: () => ({ eq: () => ({ maybeSingle: program }) }), upsert: () => Promise.resolve({ error: null }) } : empty,
+    from: (table: string) => table === 'user_programs' ? { select: () => ({ eq: () => ({ maybeSingle: program }) }), upsert } : empty,
   }
 }
 const deferred = () => {
@@ -131,5 +131,24 @@ describe('loading state while the account program loads', () => {
       expect(screen.queryByText('Loading your program…')).toBeNull()
       expect(screen.getByText(setupQuestion)).toBeTruthy()
     } finally { vi.useRealTimers() }
+  })
+})
+
+describe('claiming an ownerless device that holds a New block tombstone', () => {
+  it('adopts a newer cloud block instead of re-stamping the cleared tombstone and pushing null over it', async () => {
+    window.localStorage.setItem(sessionKey, '{"present":true}')
+    // Ownerless, block discarded at T1, plus a hidden exercise so the state counts as program content.
+    window.localStorage.setItem('workout-forge:v3', JSON.stringify({ ...emptyState(), hiddenExerciseIds: ['barbell-bench-press'], programUpdatedAt: '2026-10-01T00:00:00.000Z', blockClearedAt: '2026-10-01T00:00:00.000Z' }))
+    const upsert = vi.fn(() => Promise.resolve({ error: null }))
+    // Another device saved a real block at T2, newer than the tombstone; a re-stamp at sign-in time (T3) would beat it.
+    mockClient({ signedIn: true, upsert, program: () => Promise.resolve({ data: { payload: { ...snapshot, updatedAt: '2026-10-02T00:00:00.000Z' } }, error: null }) })
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Day 1' })).toBeTruthy()
+    await settle()
+    expect(upsert).not.toHaveBeenCalled()
+    const saved = JSON.parse(window.localStorage.getItem('workout-forge:v3') ?? '{}')
+    expect(saved.block).toEqual(lockedBlock)
+    expect(saved.programUpdatedAt).toBe('2026-10-02T00:00:00.000Z')
   })
 })

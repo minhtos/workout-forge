@@ -1033,4 +1033,21 @@ describe('New block tombstone (saved state)', () => {
     fireEvent.click(screen.getByRole('button', { name: /back/i }))
     expect(saved().blockClearedAt ?? null).toBeNull()
   })
+
+  it('never creates a tombstone when Settings > New block is used with no block', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New block' }))
+    expect(saved().block).toBeNull()
+    expect(saved().blockClearedAt ?? null).toBeNull()
+  })
+
+  it('does not tombstone an unstarted blank draft', () => {
+    window.localStorage.setItem('workout-forge:v3', JSON.stringify({ ...emptyState(), block: createBlock(2, 4) }))
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New block' }))
+    expect(saved().block).toBeNull()
+    expect(saved().blockClearedAt ?? null).toBeNull()
+  })
 })
