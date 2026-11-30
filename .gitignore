@@ -25,7 +25,6 @@ dist-ssr
 
 # Claude Code local state (verify marker)
 .claude/
-.claude/settings.local.json
 
 # Secrets (added 2026-11-10)
 .env

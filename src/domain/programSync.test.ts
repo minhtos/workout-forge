@@ -146,6 +146,7 @@ describe('running a sync', () => {
 
 describe('a deliberate New block (tombstone)', () => {
   const T3 = '2026-10-05T12:00:00.000Z'
+  const T4 = '2026-10-05T12:00:05.000Z'
   const cleared = (overrides: Partial<SavedWorkoutState> = {}) => local({ block: null, customExercises: [], hiddenExerciseIds: [], programUpdatedAt: T3, blockClearedAt: T3, ...overrides })
   const emptyCloud = { block: null, customExercises: [], hiddenExerciseIds: [] }
 
@@ -181,8 +182,37 @@ describe('a deliberate New block (tombstone)', () => {
     expect(await runProgramSync(client, 'user-1', emptyState(), T3)).toEqual({ kind: 'adopted', snapshot: snapshot(T2) })
   })
 
-  it('the same tombstone on both sides needs nothing', () => {
-    expect(decideSync(T3, false, snapshot(T3, { ...emptyCloud, blockClearedAt: T3 }), T3)).toBe('none')
+  it('the same tombstone on both sides falls through to the ordinary timestamp rules', async () => {
+    const sameClear = (updatedAt: string, overrides: Partial<ProgramSnapshot> = {}) => snapshot(updatedAt, { ...emptyCloud, blockClearedAt: T3, ...overrides })
+    // identical cleared snapshots: nothing to do
+    expect(decideSync(T3, false, sameClear(T3), T3)).toBe('none')
+    // local edit (hidden exercise) newer than the cloud -> push
+    expect(decideSync(T4, true, sameClear(T3), T3)).toBe('push')
+    const { client, upsert } = fakeClient(stored(sameClear(T3)))
+    const edited = cleared({ hiddenExerciseIds: ['pull-ups'], programUpdatedAt: T4 })
+    expect(await runProgramSync(client, 'user-1', edited, T4)).toEqual({ kind: 'pushed', updatedAt: T4 })
+    expect(upsert.mock.calls[0][0].payload).toMatchObject({ hiddenExerciseIds: ['pull-ups'], blockClearedAt: T3, updatedAt: T4 })
+    // remote edit newer than local -> adopt
+    expect(decideSync(T3, false, sameClear(T4, { hiddenExerciseIds: ['pull-ups'] }), T3)).toBe('adopt')
+    expect(await runProgramSync(fakeClient(stored(sameClear(T4, { hiddenExerciseIds: ['pull-ups'] }))).client, 'user-1', cleared(), T4)).toMatchObject({ kind: 'adopted' })
+  })
+
+  it('the bounce sequence: clear, then Continue straight away with the tombstone retained, still pushes the clear', async () => {
+    const blank = createBlock(3, 4)
+    expect(hasProgramContent({ block: blank, customExercises: [], hiddenExerciseIds: [] })).toBe(false)
+    // post-Continue state: blank block, tombstone kept, cloud still holds the old real block
+    const postContinue = local({ block: blank, customExercises: [], hiddenExerciseIds: [], programUpdatedAt: T4, blockClearedAt: T3 })
+    expect(decideSync(T4, false, snapshot(T2), T3)).toBe('push')
+    const { client, upsert } = fakeClient(stored(snapshot(T2)))
+    expect(await runProgramSync(client, 'user-1', postContinue, T4)).toEqual({ kind: 'pushed', updatedAt: T4 })
+    expect(upsert.mock.calls[0][0].payload).toMatchObject({ blockClearedAt: T3 })
+    // the old (buggy) post-Continue state, tombstone dropped, is what adopted the old block
+    expect(decideSync(T4, false, snapshot(T2), null)).toBe('adopt')
+  })
+
+  it('a stale device cannot resurrect a block over a retained tombstone', () => {
+    // another device still holds the old real block, older than the clear
+    expect(decideSync(T1, true, snapshot(T3, { ...emptyCloud, blockClearedAt: T3 }), null)).toBe('adopt')
   })
 
   it('a cloud snapshot saved before tombstones parses with a null tombstone, and a tombstone must be a datetime', () => {

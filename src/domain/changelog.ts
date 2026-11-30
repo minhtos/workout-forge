@@ -15,7 +15,7 @@ export const changelog: ChangelogEntry[] = [
     version: '0.3.1',
     date: '2026-11-30',
     notes: [
-      'Fixed: tapping New block no longer bounces you back to your old block a second later. Starting a new block now sticks, and it carries over to your other devices.',
+      'Fixed: tapping New block no longer bounces you back to your old block a second later. Starting a new block now sticks.',
     ],
   },
   {

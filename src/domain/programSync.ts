@@ -77,8 +77,8 @@ export type SyncDecision = 'push' | 'adopt' | 'none'
  */
 export function decideSync(localUpdatedAt: string | null, localHasContent: boolean, remote: ProgramSnapshot | null, localClearedAt: string | null = null): SyncDecision {
   const remoteClearedAt = remote?.blockClearedAt ?? null
-  if (localClearedAt && localClearedAt === remoteClearedAt) return 'none'
-  if (localClearedAt && (!remote || Date.parse(localClearedAt) >= Date.parse(remote.updatedAt))) return 'push'
+  // Matching tombstones mean both sides agree the block was cleared; the ordinary rules below (timestamps) decide the rest.
+  if (localClearedAt && localClearedAt !== remoteClearedAt && (!remote || Date.parse(localClearedAt) >= Date.parse(remote.updatedAt))) return 'push'
   if (remote && remoteClearedAt && (!localUpdatedAt || Date.parse(remoteClearedAt) > Date.parse(localUpdatedAt))) return 'adopt'
   if (!remote) return localHasContent ? 'push' : 'none'
   const remoteHasContent = hasProgramContent(remote)

@@ -31,7 +31,7 @@ describe('what’s new banner', () => {
     window.localStorage.setItem(lastSeenVersionKey, '0.0.0')
     const { unmount } = render(<App />)
     expect(bannerHeading()).toBeTruthy()
-    expect(screen.getByText("Fixed: tapping New block no longer bounces you back to your old block a second later. Starting a new block now sticks, and it carries over to your other devices.")).toBeTruthy()
+    expect(screen.getByText("Fixed: tapping New block no longer bounces you back to your old block a second later. Starting a new block now sticks.")).toBeTruthy()
     expect(installHeading()).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: "Dismiss what's new" }))
     expect(lastSeen()).toBe(appVersion)
