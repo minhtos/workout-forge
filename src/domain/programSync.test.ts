@@ -210,7 +210,7 @@ describe('a deliberate New block (tombstone)', () => {
     expect(decideSync(T4, false, snapshot(T2), null)).toBe('adopt')
   })
 
-  it('a stale device cannot resurrect a block over a retained tombstone', () => {
+  it('a remote clear newer than the local edits is adopted over the old block', () => {
     // another device still holds the old real block, older than the clear
     expect(decideSync(T1, true, snapshot(T3, { ...emptyCloud, blockClearedAt: T3 }), null)).toBe('adopt')
   })
