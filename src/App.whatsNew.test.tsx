@@ -31,7 +31,7 @@ describe('what’s new banner', () => {
     window.localStorage.setItem(lastSeenVersionKey, '0.0.0')
     const { unmount } = render(<App />)
     expect(bannerHeading()).toBeTruthy()
-    expect(screen.getByText("Simpler warm-ups: every warm-up weight now loads with at most two plate sizes per side, from the plates you have — and never the 2.5 lb plates. Less to load and strip between warm-up sets.")).toBeTruthy()
+    expect(screen.getByText("Fixed: tapping New block no longer bounces you back to your old block a second later. Starting a new block now sticks.")).toBeTruthy()
     expect(installHeading()).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: "Dismiss what's new" }))
     expect(lastSeen()).toBe(appVersion)

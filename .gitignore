@@ -25,3 +25,8 @@ dist-ssr
 
 # Claude Code local state (verify marker)
 .claude/
+
+# Secrets (added 2026-11-10)
+.env
+.env.*
+!.env.example

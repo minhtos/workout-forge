@@ -12,6 +12,13 @@ export const appVersion: string = __APP_VERSION__
 /** Newest first. A feature PR adds its entry here and bumps package.json; changelog.test.ts keeps the two together. */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.3.1',
+    date: '2026-11-30',
+    notes: [
+      'Fixed: tapping New block no longer bounces you back to your old block a second later. Starting a new block now sticks.',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '2026-11-11',
     notes: [

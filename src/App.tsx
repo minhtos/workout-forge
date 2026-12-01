@@ -55,7 +55,7 @@ const hasDeviceData = (state: Pick<SavedWorkoutState, 'block' | 'history'>) => !
 const addUnique = (ids: string[], id: string) => (ids.includes(id) ? ids : [...ids, id])
 
 /** What counts as "the program" for syncing; changes to it stamp programUpdatedAt. */
-const signatureOf = (state: Pick<SavedWorkoutState, 'block' | 'customExercises' | 'hiddenExerciseIds' | 'feedback'>) => JSON.stringify([state.block, state.customExercises, state.hiddenExerciseIds, state.feedback])
+const signatureOf = (state: Pick<SavedWorkoutState, 'block' | 'customExercises' | 'hiddenExerciseIds' | 'feedback' | 'blockClearedAt'>) => JSON.stringify([state.block, state.customExercises, state.hiddenExerciseIds, state.feedback, state.blockClearedAt ?? null])
 
 /** Signing in from the landing page moves on to the app; the program sync then picks the right screen. */
 const leaveLanding = (view: View): View => (view === 'landing' ? 'setup' : view)
@@ -164,7 +164,13 @@ function App() {
     if (!userId) return
     const current = stateRef.current
     if (current.ownerId === userId) return
-    if (current.ownerId === null) { setState({ ...current, ownerId: userId }); return }
+    // A tombstone made while signed out must never be pushed into the account this device is joining.
+    if (current.ownerId === null) {
+      if (current.blockClearedAt) adoptingRemote.current = true
+      // Clearing the tombstone changes the signature; it is not a user edit, so the stamp effect must not re-stamp it as newer than the cloud.
+      setState({ ...current, ownerId: userId, blockClearedAt: null })
+      return
+    }
     archiveWorkoutState(current)
     if (signatureOf(emptyState()) !== signatureOf(current)) adoptingRemote.current = true
     setState({ ...emptyState(), ownerId: userId })
@@ -311,7 +317,8 @@ function App() {
     // A new block starts from the last one: sets carry over (larger of plan or last block's final sets minus one).
     const startedAt = new Date().toISOString()
     const startOffsets = startingOffsets(state.feedback, previousBlockId(state.feedback, startedAt), block, catalog)
-    setState({ ...state, block: { ...block, locked: true, startedAt, startOffsets } })
+    // The tombstone is retired only now: the block is locked and has exercises, so it syncs as real program content.
+    setState({ ...state, block: { ...block, locked: true, startedAt, startOffsets }, blockClearedAt: null })
     setView('today')
   }
   /** Part 2 of a 12-week program: same exercises, a fresh start, carried over from part 1's 0 RIR week. */
@@ -431,7 +438,8 @@ function App() {
   }
   function newBlock() {
     if (block?.locked && upcoming && !window.confirm('Replace the current block? Your logged history is kept, but this block\'s progress is lost.')) return
-    setState({ ...state, block: null, activeSession: null })
+    // Only discarding a block that counts as work (started, or with an exercise chosen) leaves a tombstone; a blank draft has nothing to tell other devices to drop.
+    setState({ ...state, block: null, activeSession: null, blockClearedAt: hasProgramContent({ block, customExercises: [], hiddenExerciseIds: [] }) ? new Date().toISOString() : state.blockClearedAt ?? null })
     setSetupIntent(null)
     setNow(new Date())
     setView('setup')
@@ -484,7 +492,8 @@ function App() {
     const imported = parseImportedState(text)
     if (!imported) { setCloudStatus('That file is not a Workout Forge export.'); return }
     const merged = mergeSets(state.history, imported.history)
-    setState({ ...state, history: merged, block: state.block ?? imported.block, customExercises: mergeCustomExercises(state.customExercises, imported.customExercises), feedback: mergeFeedback(state.feedback, imported.feedback), pendingSessionIds: [...new Set([...state.pendingSessionIds, ...merged.map((set) => set.sessionId)])] })
+    const importedBlock = state.block ?? imported.block
+    setState({ ...state, history: merged, block: importedBlock, blockClearedAt: importedBlock && hasProgramContent({ block: importedBlock, customExercises: [], hiddenExerciseIds: [] }) ? null : state.blockClearedAt ?? null, customExercises: mergeCustomExercises(state.customExercises, imported.customExercises), feedback: mergeFeedback(state.feedback, imported.feedback), pendingSessionIds: [...new Set([...state.pendingSessionIds, ...merged.map((set) => set.sessionId)])] })
     setCloudStatus(`Imported ${merged.length - state.history.length} sets.`)
   }
 

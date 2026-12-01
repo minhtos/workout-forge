@@ -997,3 +997,57 @@ describe('personal records and haptics', () => {
     expect(savedState().history).toHaveLength(4)
   })
 })
+
+describe('New block tombstone (saved state)', () => {
+  type Saved = { block: { locked?: boolean } | null; blockClearedAt: string | null }
+  const saved = () => JSON.parse(window.localStorage.getItem('workout-forge:v3') ?? '{}') as Saved
+  const lockedState = () => {
+    let block = createBlock(2, 4)
+    for (const day of [0, 1]) block = addExerciseToDay(block, day, 'barbell-bench-press')
+    return { ...emptyState(), block: { ...block, locked: true, startedAt: '2026-09-28T09:00:00.000Z' } }
+  }
+
+  it('keeps the tombstone through Continue and Back, and clears it only when the new block starts', () => {
+    window.localStorage.setItem('workout-forge:v3', JSON.stringify(lockedState()))
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New block' }))
+    expect(saved().blockClearedAt).not.toBeNull()
+    expect(saved().block).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /choose exercises/i }))
+    expect(saved().blockClearedAt).not.toBeNull()
+    const tombstone = saved().blockClearedAt
+    fireEvent.click(screen.getByRole('button', { name: /back/i }))
+    expect(saved().blockClearedAt).toBe(tombstone)
+    fireEvent.click(screen.getByRole('button', { name: /choose exercises/i }))
+    addToDay(1, 'Barbell Bench Press')
+    addToDay(2, 'Pull-ups')
+    fireEvent.click(screen.getByRole('button', { name: /start block/i }))
+    expect(saved().blockClearedAt).toBeNull()
+    expect(saved().block?.locked).toBe(true)
+  })
+
+  it('never creates a tombstone when there was no block to discard', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: /choose exercises/i }))
+    fireEvent.click(screen.getByRole('button', { name: /back/i }))
+    expect(saved().blockClearedAt ?? null).toBeNull()
+  })
+
+  it('never creates a tombstone when Settings > New block is used with no block', () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New block' }))
+    expect(saved().block).toBeNull()
+    expect(saved().blockClearedAt ?? null).toBeNull()
+  })
+
+  it('does not tombstone an unstarted blank draft', () => {
+    window.localStorage.setItem('workout-forge:v3', JSON.stringify({ ...emptyState(), block: createBlock(2, 4) }))
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New block' }))
+    expect(saved().block).toBeNull()
+    expect(saved().blockClearedAt ?? null).toBeNull()
+  })
+})

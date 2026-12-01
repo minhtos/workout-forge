@@ -47,6 +47,8 @@ export interface SavedWorkoutState {
   hiddenExerciseIds: string[]
   /** When this device last changed the program (block, own exercises, library switches). Used to sync with the cloud. */
   programUpdatedAt: string | null
+  /** When the person deliberately discarded their block (New block, or backing out of the plan). Lets that clear sync instead of being undone by the cloud copy. Null once a new block is created. */
+  blockClearedAt?: string | null
   /** Soreness, effort and pump answers per session and muscle group; they drive the next sessions in RIR blocks. */
   feedback: SessionFeedback[]
   history: CompletedSetRecord[]
@@ -56,7 +58,7 @@ export interface SavedWorkoutState {
 }
 
 export function emptyState(): SavedWorkoutState {
-  return { version: 3, ownerId: null, block: null, customExercises: [], hiddenExerciseIds: [], programUpdatedAt: null, feedback: [], history: [], activeSession: null, pendingSessionIds: [] }
+  return { version: 3, ownerId: null, block: null, customExercises: [], hiddenExerciseIds: [], programUpdatedAt: null, blockClearedAt: null, feedback: [], history: [], activeSession: null, pendingSessionIds: [] }
 }
 
 function isStateShape(candidate: unknown): candidate is SavedWorkoutState {
@@ -89,7 +91,7 @@ function normalizeBlock(raw: SavedWorkoutState['block']): Block | null {
 }
 
 function normalizeState(state: SavedWorkoutState): SavedWorkoutState {
-  return { ...state, block: normalizeBlock(state.block), hiddenExerciseIds: Array.isArray(state.hiddenExerciseIds) ? state.hiddenExerciseIds : [], programUpdatedAt: typeof state.programUpdatedAt === 'string' ? state.programUpdatedAt : null, feedback: Array.isArray(state.feedback) ? state.feedback : [] }
+  return { ...state, block: normalizeBlock(state.block), hiddenExerciseIds: Array.isArray(state.hiddenExerciseIds) ? state.hiddenExerciseIds : [], programUpdatedAt: typeof state.programUpdatedAt === 'string' ? state.programUpdatedAt : null, blockClearedAt: typeof state.blockClearedAt === 'string' ? state.blockClearedAt : null, feedback: Array.isArray(state.feedback) ? state.feedback : [] }
 }
 
 /** Keeps a copy of data we are about to stop using, so nothing is ever silently discarded. */
