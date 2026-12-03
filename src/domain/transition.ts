@@ -6,15 +6,19 @@ import type { CompletedSetRecord } from './storage'
 /**
  * Block-to-block transition. When a new block starts (after the deload) Week 1 does not continue from the deload:
  *  - Weight: from the heaviest set of last block's 0 RIR week, as an estimated one-rep max (Epley), scaled to the weight
- *    that leaves 3 in reserve at the bottom of the rep range. If that week felt easy, add one weight step.
+ *    that leaves 3 in reserve at the bottom of the rep range (5 for a Comeback block). If that week felt easy, add one weight step.
  *  - Reps: back to the bottom of the exercise's rep range.
  *  - Sets: the larger of the plan or last block's lever for the same first exercise minus one (see startingOffsets).
  */
 export const estimateOneRepMax = (weight: number, reps: number): number => weight * (1 + reps / 30)
 
-/** Weight at which `targetReps + 3` reps is the limit, i.e. `targetReps` with 3 in reserve. */
-export function startingWeight(weight: number, reps: number, targetReps: number): number {
-  return roundWeight(estimateOneRepMax(weight, reps) / (1 + (targetReps + 3) / 30))
+/** Reps left in reserve at a new block's first weights: the usual 3, or 5 when easing in for a Comeback. */
+export const carryOverReserve = 3
+export const comebackReserve = 5
+
+/** Weight at which `targetReps + reserve` reps is the limit, i.e. `targetReps` with `reserve` in reserve. */
+export function startingWeight(weight: number, reps: number, targetReps: number, reserve = carryOverReserve): number {
+  return roundWeight(estimateOneRepMax(weight, reps) / (1 + (targetReps + reserve) / 30))
 }
 
 export interface CarryOver {
@@ -25,20 +29,22 @@ export interface CarryOver {
   fromReps: number
   oneRepMax: number
   easy: boolean
+  /** True when the lighter Comeback reserve was used. */
+  easedIn: boolean
 }
 
 /**
  * Week 1 numbers for an exercise in a new block, or null when there is nothing to carry over: the last
  * (non-deload) session must come from before this block started and have been a 0 RIR session.
  */
-export function carryOverFor(args: { exercise: ExercisePrescription; last: CompletedSetRecord[]; blockId: string | null; feedback: SessionFeedback[] }): CarryOver | null {
-  const { exercise, last, blockId, feedback } = args
+export function carryOverFor(args: { exercise: ExercisePrescription; last: CompletedSetRecord[]; blockId: string | null; feedback: SessionFeedback[]; comeback?: boolean }): CarryOver | null {
+  const { exercise, last, blockId, feedback, comeback = false } = args
   if (!blockId || !last.length || last[0].completedAt >= blockId || last[0].targetRir !== 0) return null
   const heaviest = last.reduce((best, set) => (set.weight > best.weight || (set.weight === best.weight && set.reps > best.reps) ? set : best))
   const easy = feedbackFor(feedback, heaviest.sessionId, exercise.category)?.effort === 'easy'
   const reps = exercise.repRange.min
-  const base = startingWeight(heaviest.weight, heaviest.reps, reps)
-  return { weight: easy ? base + weightIncrement(exercise.name) : base, reps, fromWeight: heaviest.weight, fromReps: heaviest.reps, oneRepMax: estimateOneRepMax(heaviest.weight, heaviest.reps), easy }
+  const base = startingWeight(heaviest.weight, heaviest.reps, reps, comeback ? comebackReserve : carryOverReserve)
+  return { weight: easy ? base + weightIncrement(exercise.name) : base, reps, fromWeight: heaviest.weight, fromReps: heaviest.reps, oneRepMax: estimateOneRepMax(heaviest.weight, heaviest.reps), easy, easedIn: comeback }
 }
 
 /** The block that came before `currentBlockId`, judged by the most recent feedback from any other block. */

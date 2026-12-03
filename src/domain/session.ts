@@ -1,5 +1,5 @@
 import { roundWeight } from './weights'
-import { listWorkouts, type Block, type ExercisePrescription, type ScheduledWorkout } from './program'
+import { listWorkouts, type Block, type BlockIntent,type ExercisePrescription, type ScheduledWorkout } from './program'
 import { feedbackFor, missedReps, nextSetTarget, usesFeedback, type SessionFeedback } from './autoregulation'
 import { deloadLoad, linearIncrement } from './progression'
 import { carryOverFor } from './transition'
@@ -33,7 +33,7 @@ export function linearNext(exercise: ExercisePrescription, last: CompletedSetRec
 }
 
 /** Feedback the engine uses to tune a session: what was answered after earlier sessions, and which block it belongs to. */
-export interface TuneContext { feedback: SessionFeedback[]; blockId: string | null }
+export interface TuneContext { feedback: SessionFeedback[]; blockId: string | null; /** The goal that shapes this block's training (see trainingIntent). */ intent?: BlockIntent | null }
 
 /** A fresh set. The rep target is remembered so a set that falls short can be recognised later. */
 const entryFor = (weight: number | string, reps: number, targetRir: string): SetEntry => ({ weight: String(weight), reps: String(reps), rir: targetRir, complete: false, targetReps: reps })
@@ -46,7 +46,7 @@ export function buildInitialSets(workout: ScheduledWorkout, history: CompletedSe
     const last = lastSessionSets(history, exercise.id, sessionId)
     const previous = previousSessionSets(history, exercise.id, sessionId)
     const fb = tuning && last.length ? feedbackFor(tuning.feedback, last[0].sessionId, exercise.category) : undefined
-    const carry = tuning ? carryOverFor({ exercise, last, blockId: tuning.blockId, feedback: tuning.feedback }) : null
+    const carry = tuning ? carryOverFor({ exercise, last, blockId: tuning.blockId, feedback: tuning.feedback, comeback: tuning.intent === 'comeback' }) : null
     const entries = Array.from({ length: exercise.sets }, (_, index): SetEntry => {
       const base = last[index] ?? last[last.length - 1]
       if (!base) return entryFor('', exercise.repRange.min, targetRir)
@@ -106,10 +106,10 @@ function baseSuggestion(exercise: ExercisePrescription, workout: ScheduledWorkou
     const fit = fitted(next, { weight: Math.max(...last.map((set) => set.weight)), reps: base.reps })
     return withNote(next.added ? `Hit every rep last time. Add weight: ${fit.weight} lb × ${fit.reps}.` : `Missed reps last time. Repeat ${fit.weight} lb × ${fit.reps}.`, fit.note)
   }
-  const carry = tune && usesFeedback(workout) ? carryOverFor({ exercise, last, blockId: tune.blockId, feedback: tune.feedback }) : null
+  const carry = tune && usesFeedback(workout) ? carryOverFor({ exercise, last, blockId: tune.blockId, feedback: tune.feedback, comeback: tune.intent === 'comeback' }) : null
   if (carry) {
     const fit = fitted(carry, { weight: carry.fromWeight, reps: carry.fromReps })
-    return withNote(`Aim for ${fit.weight} lb × ${fit.reps}. New block: based on ${carry.fromWeight} lb × ${carry.fromReps} at 0 RIR last block (estimated max ${Math.round(carry.oneRepMax)} lb)${carry.easy ? ', plus a step because it felt easy' : ''}.`, fit.note)
+    return withNote(`Aim for ${fit.weight} lb × ${fit.reps}. New block: based on ${carry.fromWeight} lb × ${carry.fromReps} at 0 RIR last block (estimated max ${Math.round(carry.oneRepMax)} lb)${carry.easy ? ', plus a step because it felt easy' : ''}${carry.easedIn ? ', eased in for your comeback' : ''}.`, fit.note)
   }
   const fb = tune && usesFeedback(workout) ? feedbackFor(tune.feedback, base.sessionId, exercise.category) : undefined
   const next = nextSetTarget({ exercise, last, previous, index: last.length - 1, fb, all: tune?.feedback ?? [] })
