@@ -56,3 +56,13 @@ describe('the block goal in a session', () => {
     expect(screen.queryByText(/comeback/i)).toBeNull()
   })
 })
+
+describe('the saved target follows the goal', () => {
+  const savedTargets = () => (JSON.parse(window.localStorage.getItem('workout-forge:v3') ?? '{}') as { history: { id: string; targetRir: number }[] }).history.filter((set) => set.id !== undefined && !set.id.startsWith('fail-')).map((set) => set.targetRir)
+
+  it.each([['comeback', 5], ['push', 2], [null, 3]] as const)('saves a week 1 set for %s with targetRir %i', (intent, targetRir) => {
+    startBlockWith(intent)
+    fireEvent.click(screen.getByRole('button', { name: 'Complete set 1' }))
+    expect(savedTargets()).toEqual([targetRir])
+  })
+})

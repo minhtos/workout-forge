@@ -122,7 +122,7 @@ function App() {
   const todayWorkout = plannedWorkout ? tuneWorkoutSets(plannedWorkout, offsets) : null
   // Exercises whose Week 1 numbers come from the previous block's 0 RIR week (shown as a note on the Today screen).
   const carriedCount = plannedWorkout && !activeSession && usesFeedback(plannedWorkout)
-    ? plannedWorkout.exercises.filter((exercise) => carryOverFor({ exercise, last: lastSessionSets(history, exercise.id, ''), blockId, feedback: state.feedback })).length
+    ? plannedWorkout.exercises.filter((exercise) => carryOverFor({ exercise, last: lastSessionSets(history, exercise.id, ''), blockId, feedback: state.feedback, comeback: intent === 'comeback' })).length
     : 0
   const activeRef = block && activeSession ? findWorkout(block, activeSession.workoutId) : undefined
   const activeWorkout = block && activeRef ? resolveWorkout(block, activeRef, catalog) : null

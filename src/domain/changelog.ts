@@ -15,7 +15,7 @@ export const changelog: ChangelogEntry[] = [
     version: '0.3.2',
     date: '2026-12-02',
     notes: [
-      'Your block goal now shapes your training. Push Further sets every week\'s target 1 rep closer to failure. Comeback starts 2 reps easier in week 1 and 1 easier in week 2, and a new block\'s first weights leave 5 in reserve instead of 3. Stay Consistent is the standard plan.',
+      'Your block goal now shapes your training. Push Further sets every week\'s target 1 rep closer to failure. Comeback starts 2 reps easier in week 1 and 1 easier in week 2, and when a new block carries over from your last one, its first weights leave 5 in reserve instead of 3. Stay Consistent is the standard plan.',
       'Blocks already under way with a goal pick this up from your next workout. 5x5 blocks are unchanged.',
     ],
   },

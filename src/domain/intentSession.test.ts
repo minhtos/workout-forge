@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionFeedback } from './autoregulation'
-import { addExerciseToDay, createBlock, findWorkout, mergeCatalog, resolveWorkout, type Block, type BlockIntent } from './program'
+import { addExerciseToDay, createBlock, findWorkout, listWorkouts, mergeCatalog, resolveWorkout, type Block, type BlockIntent } from './program'
 import { buildInitialSets, suggestionText, type TuneContext } from './session'
 import type { CompletedSetRecord } from './storage'
 import { carryOverFor, comebackReserve, carryOverReserve, startingWeight } from './transition'
@@ -55,6 +55,22 @@ describe('carryOverFor with a comeback', () => {
   it('keeps the 0 RIR gate', () => {
     expect(carry(true, failureWeek.map((set) => ({ ...set, targetRir: 1 })))).toBeNull()
     expect(carry(true, [])).toBeNull()
+  })
+})
+
+describe('the carry-over gate in an abandoned block', () => {
+  // Abandoned after week 3 of 4: the last logged week carries that week's target RIR for the goal.
+  const week3 = (intent: BlockIntent | null) => listWorkouts(createBlock(2, 4, 1, intent)).find((workout) => workout.weekNumber === 3 && workout.dayIndex === 0)!.target.targetRir
+  const carryFromWeek3 = (intent: BlockIntent | null) => carryOverFor({ exercise: workoutOf(blockFor(intent)).exercises[0], last: failureWeek.map((set) => ({ ...set, weekNumber: 3, targetRir: week3(intent) })), blockId: NEW_BLOCK, feedback: [] })
+
+  it('treats week 3 of a push block as a 0 RIR week, so it carries over', () => {
+    expect(week3('push')).toBe(0)
+    expect(carryFromWeek3('push')).toMatchObject({ weight: 185, reps: 6 })
+  })
+  it('does not carry over from week 3 of a null or consistent block', () => {
+    expect(week3(null)).toBe(1)
+    expect(carryFromWeek3(null)).toBeNull()
+    expect(carryFromWeek3('consistent')).toBeNull()
   })
 })
 
