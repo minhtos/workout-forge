@@ -1,4 +1,5 @@
 import { roundWeight } from './weights'
+import type { BlockIntent } from './program'
 export interface RepRange { min: number; max: number }
 /** 'rir' follows the weekly reps-in-reserve targets; 'linear' adds weight every session once all prescribed reps are hit (5x5). */
 export type Progression = 'rir' | 'linear'
@@ -26,10 +27,20 @@ const weekSchedules: Record<ProgramDurationWeeks, (number | 'deload')[]> = {
 
 export const totalWeeks = (durationWeeks: ProgramDurationWeeks): number => weekSchedules[durationWeeks].length
 
-export function getWeekTarget(durationWeeks: ProgramDurationWeeks, weekNumber: number): WeekTarget {
+/**
+ * A work week's RIR target adjusted for the block goal. Push is one rep closer to failure every week (never below 0).
+ * Comeback starts easier: +2 in week 1 and +1 in week 2, capped at 5. Anything else is the standard schedule.
+ */
+export function intentRirShift(base: number, weekNumber: number, intent: BlockIntent | null): number {
+  if (intent === 'push') return Math.max(0, base - 1)
+  if (intent === 'comeback') return weekNumber === 1 ? Math.min(5, base + 2) : weekNumber === 2 ? Math.min(5, base + 1) : base
+  return base
+}
+
+export function getWeekTarget(durationWeeks: ProgramDurationWeeks, weekNumber: number, intent: BlockIntent | null = null): WeekTarget {
   const entry = weekSchedules[durationWeeks][weekNumber - 1]
   if (entry === undefined) throw new RangeError(`Week ${weekNumber} is outside a ${durationWeeks}-week block.`)
-  return entry === 'deload' ? { kind: 'deload', loadMultiplier: 0.5, targetRir: 3 } : { kind: 'work', targetRir: entry }
+  return entry === 'deload' ? { kind: 'deload', loadMultiplier: 0.5, targetRir: 3 } : { kind: 'work', targetRir: intentRirShift(entry, weekNumber, intent) }
 }
 
 export function deloadLoad(weight: number, multiplier: number): number {

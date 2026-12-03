@@ -158,10 +158,17 @@ export const setExerciseSets = (block: Block, dayIndex: number, position: number
 
 export const workoutIdFor = (weekNumber: number, dayIndex: number) => `w${weekNumber}-d${dayIndex + 1}`
 
+/**
+ * The goal that shapes this block's training. Comeback only eases in the first part of a 12-week program: by part 2
+ * the lifter has been back for a whole part. Push applies to every part.
+ */
+export const trainingIntent = (block: Pick<Block, 'intent' | 'part'>): BlockIntent | null => (block.intent === 'comeback' && (block.part ?? 1) === 2 ? null : block.intent ?? null)
+
 export function listWorkouts(block: Block): WorkoutRef[] {
   const workouts: WorkoutRef[] = []
+  const intent = trainingIntent(block)
   for (let week = 1; week <= totalWeeks(block.durationWeeks); week += 1) {
-    const target = getWeekTarget(block.durationWeeks, week)
+    const target = getWeekTarget(block.durationWeeks, week, intent)
     // Linear blocks have no RIR schedule; work weeks just carry a neutral logging default.
     const weekTarget: WeekTarget = block.progression === 'linear' && target.kind === 'work' ? { kind: 'work', targetRir: 2 } : target
     for (let dayIndex = 0; dayIndex < block.trainingDays; dayIndex += 1) {

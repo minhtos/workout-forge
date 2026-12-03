@@ -15,7 +15,7 @@ interface Props {
   onContinue: () => void
 }
 
-const intentHints: Record<BlockIntent, string> = { consistent: 'Show up every week', push: 'Add weight and reps', comeback: 'Ease back in' }
+const intentHints: Record<BlockIntent, string> = { consistent: 'Standard plan: 3 reps in reserve down to 0', push: 'Every week 1 rep closer to failure', comeback: 'Easier first 2 weeks, lighter first weights' }
 
 export function SetupView({ days, weeks, intent, comebackWeeks, hasHistory, onDays, onWeeks, onIntent, onContinue }: Props) {
   const shape = shapeOf(weeks)

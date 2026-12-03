@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { mergeSets } from './domain/backup'
 import { localDate, toCsv } from './domain/csvExport'
-import { standardRepMax, addExerciseToDay, createBlock, findWorkout, firstExerciseOf, listWorkouts, mergeCatalog, moveExercise, nextWorkout, planProblem, removeExerciseFromDay, renameDay, resolveWorkout, setExerciseSets, setSlotExercise, blockName, type Block, type BlockIntent, type ExercisePrescription, type MuscleGroup, type TrainingDaysPerWeek } from './domain/program'
+import { standardRepMax, addExerciseToDay, createBlock, findWorkout, firstExerciseOf, listWorkouts, mergeCatalog, moveExercise, nextWorkout, planProblem, removeExerciseFromDay, renameDay, resolveWorkout, setExerciseSets, setSlotExercise, blockName, trainingIntent, type Block, type BlockIntent, type ExercisePrescription, type MuscleGroup, type TrainingDaysPerWeek } from './domain/program'
 import { planTargets } from './domain/muscleVolume'
 import { applyProgramSnapshot, hasProgramContent, runProgramSync } from './domain/programSync'
 import { addCustomExercise, deleteCustomExercise, enabledCatalog, exerciseInUse, mergeCustomExercises, setExerciseEnabled, setGroupEnabled, updateCustomExercise } from './domain/exercises'
@@ -115,13 +115,14 @@ function App() {
   const catalog = useMemo(() => mergeCatalog(state.customExercises), [state.customExercises])
   const upcoming = block?.locked ? nextWorkout(block) : null
   const blockId = block?.startedAt ?? null
-  const tune = useMemo<TuneContext>(() => ({ feedback: state.feedback, blockId }), [state.feedback, blockId])
+  const intent = block ? trainingIntent(block) : null
+  const tune = useMemo<TuneContext>(() => ({ feedback: state.feedback, blockId, intent }), [state.feedback, blockId, intent])
   const offsets = useMemo<OffsetContext>(() => ({ feedback: state.feedback, block, catalog, history }), [state.feedback, block, catalog, history])
   const plannedWorkout = block && upcoming ? resolveWorkout(block, upcoming, catalog) : null
   const todayWorkout = plannedWorkout ? tuneWorkoutSets(plannedWorkout, offsets) : null
   // Exercises whose Week 1 numbers come from the previous block's 0 RIR week (shown as a note on the Today screen).
   const carriedCount = plannedWorkout && !activeSession && usesFeedback(plannedWorkout)
-    ? plannedWorkout.exercises.filter((exercise) => carryOverFor({ exercise, last: lastSessionSets(history, exercise.id, ''), blockId, feedback: state.feedback })).length
+    ? plannedWorkout.exercises.filter((exercise) => carryOverFor({ exercise, last: lastSessionSets(history, exercise.id, ''), blockId, feedback: state.feedback, comeback: intent === 'comeback' })).length
     : 0
   const activeRef = block && activeSession ? findWorkout(block, activeSession.workoutId) : undefined
   const activeWorkout = block && activeRef ? resolveWorkout(block, activeRef, catalog) : null
