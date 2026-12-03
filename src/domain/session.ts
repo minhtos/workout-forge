@@ -1,5 +1,5 @@
 import { roundWeight } from './weights'
-import { listWorkouts, type Block, type BlockIntent,type ExercisePrescription, type ScheduledWorkout } from './program'
+import { listWorkouts, type Block, type BlockIntent, type ExercisePrescription, type ScheduledWorkout } from './program'
 import { feedbackFor, missedReps, nextSetTarget, usesFeedback, type SessionFeedback } from './autoregulation'
 import { deloadLoad, linearIncrement } from './progression'
 import { carryOverFor } from './transition'
