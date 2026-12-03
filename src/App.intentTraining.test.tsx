@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 import { addExerciseToDay, createBlock, type BlockIntent } from './domain/program'
@@ -23,6 +23,15 @@ function startBlockWith(intent: BlockIntent | null) {
   fireEvent.click(screen.getByRole('button', { name: /start block/i }))
   fireEvent.click(screen.getByRole('button', { name: /start workout/i }))
 }
+
+describe('setup: what each goal does', () => {
+  it('says so on the goal buttons', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /get started/i }))
+    const hints = within(screen.getByRole('group', { name: 'Block goal' })).getAllByRole('button').map((button) => button.querySelector('span')?.textContent)
+    expect(hints).toEqual(['Standard plan: 3 reps in reserve down to 0', 'Every week 1 rep closer to failure', 'Easier first 2 weeks, lighter first weights'])
+  })
+})
 
 describe('the block goal in a session', () => {
   it('eases a comeback block in: RIR 5, a lighter first weight, and a note saying why', () => {
