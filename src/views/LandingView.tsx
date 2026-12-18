@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { findPersonalRecord, recordText } from '../domain/personalRecord'
 import { baseExercises, type ScheduledWorkout } from '../domain/program'
 import { muscleMapView } from '../domain/muscleVolume'
@@ -63,11 +64,22 @@ function PhonePreview({ workout }: { workout: ScheduledWorkout }) {
 }
 
 export function LandingView({ cloudEnabled, onStart, onSignIn, onSignUp, onReset, onFeedback }: Props) {
+  const [signInOpen, setSignInOpen] = useState(false)
+
+  useEffect(() => {
+    if (!signInOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSignInOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [signInOpen])
+
   return <div className="landing">
     <header className="landing-bar">
       <div className="landing-brand"><BrandMark size={44} decorative /><span>Workout Forge</span></div>
       <nav className="landing-nav" aria-label="Page">
-        {cloudEnabled && <a className="landing-link" href="#signin">Sign in</a>}
+        {cloudEnabled && <button type="button" className="landing-link" onClick={() => setSignInOpen(true)}>Sign in</button>}
         <a className="landing-badge" href="#feedback">Early access · feedback welcome</a>
       </nav>
     </header>
@@ -124,15 +136,6 @@ export function LandingView({ cloudEnabled, onStart, onSignIn, onSignUp, onReset
         <div className="faq-list">{faq.map((item) => <details key={item.question} className="faq-item"><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>
       </div>
     </section>
-    {cloudEnabled && <section className="landing-signin" id="signin" aria-labelledby="signin-title">
-      <div className="landing-inner signin-grid">
-        <div>
-          <h2 id="signin-title">Sign in</h2>
-          <p className="landing-lede">An account is only for backup and using more than one device. You can start without one.</p>
-        </div>
-        <AuthForm idPrefix="landing" onSignIn={onSignIn} onSignUp={onSignUp} onReset={onReset} />
-      </div>
-    </section>}
     <section className="landing-feedback" id="feedback" aria-labelledby="feedback-title">
       <div className="landing-inner feedback-grid">
         <div>
@@ -145,6 +148,24 @@ export function LandingView({ cloudEnabled, onStart, onSignIn, onSignUp, onReset
       </div>
     </section>
     </main>
-    <footer className="landing-foot"><span>Workouts save on your device, and back up to your account if you create one.</span><span>Workout Forge · early access</span></footer>
+    <footer className="landing-foot">
+      <span>Workouts save on your device, and back up to your account if you create one.</span>
+      <nav className="landing-foot-links" aria-label="Guides">
+        <a href="/push-pull-legs-program">Push / Pull / Legs</a>
+        <a href="/rir-workout-tracker">RIR Tracker</a>
+        <a href="/offline-workout-log">Offline Gym Log</a>
+      </nav>
+      <span>Workout Forge · early access</span>
+    </footer>
+    {cloudEnabled && signInOpen && <div className="modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setSignInOpen(false) }}>
+      <div className="modal-panel" role="dialog" aria-modal="true" aria-labelledby="signin-modal-title">
+        <div className="modal-head">
+          <h2 id="signin-modal-title">Sign in</h2>
+          <button type="button" className="modal-close" onClick={() => setSignInOpen(false)} aria-label="Close sign in">×</button>
+        </div>
+        <p className="modal-lede">An account is only for backup and using more than one device. You can start without one.</p>
+        <AuthForm idPrefix="landing" onSignIn={onSignIn} onSignUp={onSignUp} onReset={onReset} />
+      </div>
+    </div>}
   </div>
 }

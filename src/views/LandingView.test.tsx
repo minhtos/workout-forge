@@ -125,20 +125,25 @@ describe('LandingView', () => {
     expect(screen.getByText(/A plate calculator shows what to load on each side of the bar\./)).toBeTruthy()
   })
 
-  it('moves the sign-in form to its own #signin section, reached from the bar', () => {
+  it('opens the sign-in form in an on-demand modal from the top bar instead of rendering it inline', () => {
     setup()
-    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('#signin')
-    const section = document.getElementById('signin')!
-    expect(section.tagName).toBe('SECTION')
-    expect(within(section).getByLabelText('Email')).toBeTruthy()
+    expect(document.getElementById('signin')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.querySelector('.landing-hero .auth-card')).toBeNull()
     expect(document.querySelector('.landing-hero')?.contains(screen.getByRole('button', { name: 'Get started free' }))).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    const dialog = screen.getByRole('dialog', { name: 'Sign in' })
+    expect(within(dialog).getByLabelText('Email')).toBeTruthy()
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('shows no sign-in link or section when accounts are off', () => {
+  it('shows no sign-in button or modal when accounts are off', () => {
     setup(false)
-    expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
-    expect(document.getElementById('signin')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('makes no claims about price, ratings or numbers of users', () => {

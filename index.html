@@ -14,7 +14,7 @@
     <script>
       try {
         var saved = JSON.parse(localStorage.getItem('workout-forge:v3') || 'null')
-        if (saved && (saved.block || (Array.isArray(saved.history) && saved.history.length))) document.documentElement.classList.add('returning')
+        if (location.pathname === '/' && saved && (saved.block || (Array.isArray(saved.history) && saved.history.length))) document.documentElement.classList.add('returning')
       } catch (e) {}
     </script>
     <style>html.returning .prerendered { display: none }</style>
@@ -31,12 +31,13 @@
           "url": "https://workoutforge.app/"
         },
         {
-          "@type": "WebApplication",
+          "@type": ["WebApplication", "SoftwareApplication"],
           "@id": "https://workoutforge.app/#app",
           "name": "Workout Forge",
+          "description": "Free, local-first workout planner and training log. Build 2-, 3- or 4-day programs in 4- to 12-week blocks with automatic deloads, log every set offline, and get next-session weight, rep, and set targets from RIR and recovery feedback.",
           "url": "https://workoutforge.app/",
           "applicationCategory": "HealthApplication",
-          "operatingSystem": "Web browser (installable PWA)",
+          "operatingSystem": "Web, iOS, Android",
           "browserRequirements": "Requires JavaScript",
           "isAccessibleForFree": true,
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -58,6 +59,7 @@
 
     <!-- Social sharing (image source: scripts/generate-og.mjs, `npm run og`) -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Workout Forge" />
     <meta property="og:url" content="https://workoutforge.app/" />
     <meta property="og:title" content="Workout Forge — Free Workout Planner &amp; Training Log" />
     <meta property="og:description" content="A focused, local-first workout planner and training log. Build 2-, 3- or 4-day programs in 4- to 12-week blocks and log every set — works fully offline." />

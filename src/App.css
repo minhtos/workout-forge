@@ -465,7 +465,7 @@ select option { background: var(--surface-2); color: var(--ink); }
 /* ---------- Landing ---------- */
 .landing { min-height: 100vh; background: radial-gradient(900px 460px at 76% -12%, var(--glow), transparent 65%), var(--canvas); color: var(--ink); display: flex; flex-direction: column; }
 .landing-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 24px clamp(20px, 4vw, 48px); }
-.landing-brand { display: flex; align-items: center; gap: 12px; font: 700 26px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+.landing-brand { display: flex; align-items: center; gap: 12px; font: 700 26px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: inherit; text-decoration: none; }
 .landing-badge { font-size: 14px; font-weight: 600; color: var(--ink-muted); border: 1px solid var(--hairline-strong); border-radius: var(--radius-pill); padding: 8px 16px; }
 .landing-hero { width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) clamp(20px, 4vw, 48px) clamp(40px, 6vw, 72px); display: flex; flex-wrap: wrap; gap: clamp(32px, 5vw, 64px); align-items: center; }
 .landing-copy { flex: 1 1 480px; min-width: 0; }
@@ -478,8 +478,8 @@ select option { background: var(--surface-2); color: var(--ink); }
 .landing-copy h1 span { display: block; }
 .landing-copy > p.landing-note { margin: 24px 0 0; font-size: 15px; color: var(--ink-subtle); max-width: 480px; }
 .landing-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-a.landing-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; transition: background-color var(--duration-hover) var(--ease-out); }
-a.landing-link:hover { background: var(--surface-2); }
+a.landing-link, button.landing-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 0; background: transparent; border-radius: var(--radius-pill); font-family: inherit; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; cursor: pointer; transition: background-color var(--duration-hover) var(--ease-out); }
+a.landing-link:hover, button.landing-link:hover { background: var(--surface-2); }
 .landing-visuals { flex: 1 1 380px; max-width: 480px; min-width: 0; display: grid; gap: 16px; }
 .landing-visuals .muscle-map { margin-top: 0; }
 .landing-visuals .chart-card h2, .sample-record .sample-record-name { font: 500 20px var(--font-sans); text-transform: none; letter-spacing: -0.02em; }
@@ -509,7 +509,23 @@ a.landing-link:hover { background: var(--surface-2); }
 .feature-number { font: 700 40px var(--font-display); color: var(--primary-text); }
 .feature-card h3 { margin: 8px 0 10px; font-size: 22px; font-weight: 700; }
 .feature-card p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--ink-muted); }
-.landing-foot { width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 48px) 48px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 14px; color: var(--ink-subtle); }
+.landing-foot { width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 48px) 48px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; font-size: 14px; color: var(--ink-subtle); }
+.landing-foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
+.landing-foot-links a { color: var(--ink-muted); text-decoration: none; transition: color var(--duration-hover) var(--ease-out); }
+.landing-foot-links a:hover { color: var(--primary-text); text-decoration: underline; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.62); display: grid; place-items: center; padding: 20px; }
+.modal-panel { width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; background: var(--surface-1); border: 1px solid var(--hairline-strong); border-radius: 18px; padding: clamp(20px, 3vw, 28px); box-shadow: var(--elevation-raised); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.modal-head h2 { margin: 0; font-size: 28px; }
+.modal-close { width: 40px; height: 40px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-pill); background: transparent; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; display: grid; place-items: center; transition: background-color var(--duration-hover) var(--ease-out); }
+.modal-close:hover { background: var(--surface-2); }
+.modal-lede { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+.modal-panel .auth-card { border: 0; padding: 0; background: transparent; box-shadow: none; }
+.guide-detail-list { margin: 0 0 32px; max-width: 760px; border-top: 1px solid var(--hairline); }
+.guide-detail-row { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 12px 24px; padding: 18px 0; border-bottom: 1px solid var(--hairline); }
+@media (max-width: 599px) { .guide-detail-row { grid-template-columns: 1fr; gap: 6px; } }
+.guide-detail-row dt { font-weight: 700; font-size: 16px; color: var(--ink); }
+.guide-detail-row dd { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-muted); }
 a.landing-badge { text-decoration: none; transition: border-color var(--duration-hover) var(--ease-out), color var(--duration-hover) var(--ease-out); }
 a.landing-badge:hover { border-color: var(--primary); color: var(--ink); }
 .landing-lede { margin: 0 0 28px; font-size: clamp(17px, 2vw, 19px); line-height: 1.55; color: var(--ink-muted); max-width: 640px; }

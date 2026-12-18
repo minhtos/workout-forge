@@ -21,3 +21,6 @@
 ## Links
 
 - App: https://workoutforge.app/
+- Push/Pull/Legs Program Builder: https://workoutforge.app/push-pull-legs-program
+- RIR & Auto-Regulation Workout Tracker: https://workoutforge.app/rir-workout-tracker
+- Offline PWA Workout Log: https://workoutforge.app/offline-workout-log

@@ -31,6 +31,8 @@ import { WhatsNewBanner } from './views/WhatsNewBanner'
 import { PlanView } from './views/PlanView'
 import { BrandMark } from './views/BrandMark'
 import { LandingView } from './views/LandingView'
+import { SeoGuideView } from './views/SeoGuideView'
+import { matchSeoGuide, type SeoGuide, type SeoGuideSlug } from './views/seoGuides'
 import { LoadingView } from './views/LoadingView'
 import { ResetPasswordView } from './views/ResetPasswordView'
 import type { AuthResult } from './views/AuthForm'
@@ -69,6 +71,7 @@ function settleView(view: View, block: Block | null): View {
 
 function App() {
   const [state, setState] = useState(loadWorkoutState)
+  const [guideSlug, setGuideSlug] = useState<SeoGuideSlug | null>(() => matchSeoGuide(window.location.pathname))
   const [view, setView] = useState<View>(() => initialView(state))
   const [setupDays, setSetupDays] = useState<TrainingDaysPerWeek>(state.block?.trainingDays ?? 3)
   const [setupWeeks, setSetupWeeks] = useState<ProgramLength>(state.block ? lengthOf(state.block) : 4)
@@ -217,6 +220,11 @@ function App() {
   }, [])
   // Coming back to the app (or tab) checks the cloud again: uploads anything waiting and picks up a newer plan from another device.
   useForeground(() => { setOnline((value) => value + 1); setNow(new Date()) })
+  useEffect(() => {
+    const syncGuide = () => setGuideSlug(matchSeoGuide(window.location.pathname))
+    window.addEventListener('popstate', syncGuide)
+    return () => window.removeEventListener('popstate', syncGuide)
+  }, [])
 
   // Program sync: any change to the block, own exercises or library switches stamps a timestamp;
   // the newest copy (this device or the cloud) wins. A snapshot adopted from the cloud is not re-stamped.
@@ -501,7 +509,15 @@ function App() {
   const syncLabel = !owned ? 'saved on this device' : activeSession && state.pendingSessionIds.includes(activeSession.sessionId) ? 'syncing…' : 'backed up'
   const navigate = (next: View) => () => { setNow(new Date()); setView(next === 'today' && activeSession ? 'session' : next) }
   const home = (): View => (!block ? 'setup' : block.locked ? 'today' : 'plan')
+  function leaveGuide(next: View, preset?: SeoGuide['preset']) {
+    if (window.location.pathname !== '/') window.history.pushState(null, '', '/')
+    setGuideSlug(null)
+    if (!block && preset?.days) setSetupDays(preset.days)
+    if (!block && preset?.weeks) setSetupWeeks(preset.weeks)
+    setView(next)
+  }
 
+  if (guideSlug && !recovering) return <SeoGuideView slug={guideSlug} onStart={(preset) => leaveGuide(block ? home() : 'setup', preset)} onHome={() => leaveGuide(initialView(state))} />
   if (gated && !recovering && (view === 'landing' || view === 'setup')) return <main className="app-shell"><LoadingView /></main>
   if (view === 'landing' && !recovering) return <LandingView cloudEnabled={!!supabase} onStart={() => setView('setup')} onSignIn={signIn} onSignUp={signUp} onReset={resetPassword} onFeedback={submitFeedback} />
   if (recovering) return <main className="app-shell"><ResetPasswordView onSubmit={saveNewPassword} /></main>
