@@ -11,7 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'], globIgnores: ['og-image.svg'], navigateFallbackDenylist: [/^\/(robots\.txt|sitemap\.xml|llms\.txt)$/] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'], globIgnores: ['og-image.svg'], navigateFallbackDenylist: [/^\/(robots\.txt|sitemap\.xml|llms\.txt|push-pull-legs-program|rir-workout-tracker|offline-workout-log)(\/|$)/] },
       manifest: {
         name: 'Workout Forge',
         short_name: 'Workout Forge',
