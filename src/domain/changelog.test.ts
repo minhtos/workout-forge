@@ -38,9 +38,13 @@ describe('changelog', () => {
     expect(changelog.find((e) => e.version === '0.3.1')!.notes.join(' ')).toContain('tapping New block no longer bounces')
   })
 
-  it('announces block-goal training in the latest (0.3.2) entry', () => {
-    expect(changelog[0].version).toBe('0.3.2')
-    expect(changelog[0].notes.join(' ')).toContain('Your block goal now shapes your training')
+  it('keeps the 0.3.2 entry announcing block-goal training', () => {
+    expect(changelog.find((e) => e.version === '0.3.2')!.notes.join(' ')).toContain('Your block goal now shapes your training')
+  })
+
+  it('announces the security check in the latest (0.3.3) entry', () => {
+    expect(changelog[0].version).toBe('0.3.3')
+    expect(changelog[0].notes.join(' ')).toContain('security check')
   })
 
   it('keeps the 0.1.0 entry announcing What’s New and the changelog', () => {

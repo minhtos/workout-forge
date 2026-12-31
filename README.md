@@ -32,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Environment: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. In Supabase Auth, set the Site URL and Redirect URLs to your deployed origin, `https://workoutforge.app` (confirmation and password-reset links return to the site root). For sign-up, enable the Email provider and decide whether "Confirm email" is on; the built-in Supabase mailer is rate-limited, so set up a custom SMTP sender before marketing. Apply `supabase/migrations/*.sql` in order.
+Environment: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and optionally `VITE_TURNSTILE_SITE_KEY` (Cloudflare Turnstile on sign-in, sign-up and password reset; deploy it before turning on CAPTCHA protection in Supabase Auth, and turn that off before removing it). In Supabase Auth, set the Site URL and Redirect URLs to your deployed origin, `https://workoutforge.app` (confirmation and password-reset links return to the site root). For sign-up, enable the Email provider and decide whether "Confirm email" is on; the built-in Supabase mailer is rate-limited, so set up a custom SMTP sender before marketing. Apply `supabase/migrations/*.sql` in order.
 
 ## Verification
 

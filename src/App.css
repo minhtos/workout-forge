@@ -458,6 +458,7 @@ select option { background: var(--surface-2); color: var(--ink); }
 .primary-button.wide { width: 100%; min-height: 54px; font-size: 18px; font-weight: 700; margin-top: 6px; }
 .form-ok { color: var(--success-text); font-size: 14px; margin: 0 0 12px; }
 .auth-card .form-error { margin: 0 0 12px; }
+.auth-captcha { min-height: 65px; margin: 0 0 12px; text-align: center; }
 .auth-aside { margin: 16px 0 0; text-align: center; font-size: 15px; }
 .link-button { border: 0; background: none; padding: 0; min-height: 44px; color: var(--primary-text); font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .link-button:hover { color: var(--primary-hover); }

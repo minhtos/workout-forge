@@ -32,5 +32,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Tests opt in to CAPTCHA themselves; a site key in a local env file must not switch it on for the rest.
+    env: { VITE_TURNSTILE_SITE_KEY: '' },
   },
 })
