@@ -12,6 +12,13 @@ export const appVersion: string = __APP_VERSION__
 /** Newest first. A feature PR adds its entry here and bumps package.json; changelog.test.ts keeps the two together. */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.3.3',
+    date: '2026-12-30',
+    notes: [
+      'Signing in, creating an account and resetting your password may now ask for a quick security check, to keep bots out.',
+    ],
+  },
+  {
     version: '0.3.2',
     date: '2026-12-02',
     notes: [

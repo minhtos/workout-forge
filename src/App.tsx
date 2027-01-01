@@ -455,20 +455,21 @@ function App() {
   }
 
   const unavailable: AuthResult = { ok: false, message: 'Accounts are not available in this build.' }
-  async function signIn(email: string, password: string): Promise<AuthResult> {
+  // captchaToken is only there when the build has a Turnstile site key (AuthForm).
+  async function signIn(email: string, password: string, captchaToken?: string): Promise<AuthResult> {
     if (!supabase) return unavailable
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { error } = await supabase.auth.signInWithPassword({ email, password, ...(captchaToken && { options: { captchaToken } }) })
     return error ? { ok: false, message: authMessage(error) } : { ok: true, message: 'Signed in.' }
   }
-  async function signUp(email: string, password: string): Promise<AuthResult> {
+  async function signUp(email: string, password: string, captchaToken?: string): Promise<AuthResult> {
     if (!supabase) return unavailable
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/` } })
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/`, ...(captchaToken && { captchaToken }) } })
     if (error) return { ok: false, message: authMessage(error) }
     return { ok: true, message: data.session ? 'Account created. You are signed in.' : 'Check your email to confirm your account, then sign in.' }
   }
-  async function resetPassword(email: string): Promise<AuthResult> {
+  async function resetPassword(email: string, captchaToken?: string): Promise<AuthResult> {
     if (!supabase) return unavailable
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/` })
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/`, ...(captchaToken && { captchaToken }) })
     return error ? { ok: false, message: authMessage(error) } : { ok: true, message: 'If an account exists for that email, a reset link is on its way.' }
   }
   async function saveNewPassword(password: string): Promise<AuthResult> {

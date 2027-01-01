@@ -15,9 +15,9 @@ interface Props {
   accountEmail: string | null
   status: string
   pendingCount: number
-  onSignIn: (email: string, password: string) => Promise<AuthResult>
-  onSignUp: (email: string, password: string) => Promise<AuthResult>
-  onReset: (email: string) => Promise<AuthResult>
+  onSignIn: (email: string, password: string, captchaToken?: string) => Promise<AuthResult>
+  onSignUp: (email: string, password: string, captchaToken?: string) => Promise<AuthResult>
+  onReset: (email: string, captchaToken?: string) => Promise<AuthResult>
   onSignOut: () => void
   onBackupAll: () => void
   onRestore: () => void

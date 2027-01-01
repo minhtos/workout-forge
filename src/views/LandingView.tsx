@@ -13,9 +13,9 @@ import { MuscleMap } from './MuscleMap'
 interface Props {
   cloudEnabled: boolean
   onStart: () => void
-  onSignIn: (email: string, password: string) => Promise<AuthResult>
-  onSignUp: (email: string, password: string) => Promise<AuthResult>
-  onReset: (email: string) => Promise<AuthResult>
+  onSignIn: (email: string, password: string, captchaToken?: string) => Promise<AuthResult>
+  onSignUp: (email: string, password: string, captchaToken?: string) => Promise<AuthResult>
+  onReset: (email: string, captchaToken?: string) => Promise<AuthResult>
   onFeedback: (message: string, email: string) => Promise<AuthResult>
 }
 

@@ -20,6 +20,7 @@ describe('authMessage', () => {
     expect(authMessage({ message: 'Invalid login credentials', code: 'invalid_credentials' })).toBe('Email or password is incorrect.')
     expect(authMessage({ message: 'Email not confirmed', code: 'email_not_confirmed' })).toMatch(/confirm your email/i)
     expect(authMessage({ message: 'x', code: 'over_email_send_rate_limit' })).toMatch(/too many/i)
+    expect(authMessage({ message: 'captcha protection: request disallowed (timeout-or-duplicate)', code: 'captcha_failed' })).toMatch(/security check/i)
     expect(authMessage({ message: 'Something odd' })).toBe('Something odd')
   })
 })
