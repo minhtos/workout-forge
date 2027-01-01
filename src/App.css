@@ -5,10 +5,10 @@
 .topbar { height: 68px; display: flex; align-items: center; gap: 28px; padding: 0 clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--hairline); background: color-mix(in srgb, var(--canvas) 85%, transparent); position: sticky; top: 0; z-index: 3; backdrop-filter: blur(18px); }
 .brand { appearance: none; border: 0; background: none; color: var(--ink); display: flex; align-items: center; gap: 10px; font: 500 12px var(--font-mono); letter-spacing: 0.08em; padding: 0; min-height: 44px; }
 .brand-mark { flex: none; display: block; }
-nav { display: flex; gap: 4px; }
-nav button { display: flex; align-items: center; gap: 8px; color: var(--ink-subtle); background: transparent; border: 0; padding: 0 12px; min-height: 40px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; }
-nav button:hover, nav button.nav-active { color: var(--ink); background: var(--surface-3); }
-nav button svg { width: 20px; height: 20px; flex: none; display: none; }
+.topbar nav { display: flex; gap: 4px; }
+.topbar nav button { display: flex; align-items: center; gap: 8px; color: var(--ink-subtle); background: transparent; border: 0; padding: 0 12px; min-height: 40px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; }
+.topbar nav button:hover, .topbar nav button.nav-active { color: var(--ink); background: var(--surface-3); }
+.topbar nav button svg { width: 20px; height: 20px; flex: none; display: none; }
 .local-badge { margin-left: auto; color: var(--ink-subtle); font: 12px var(--font-mono); display: flex; align-items: center; gap: 7px; }
 .local-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--success-text); box-shadow: 0 0 12px var(--success); }
 
@@ -228,11 +228,11 @@ select option { background: var(--surface-2); color: var(--ink); }
   .local-badge { display: none; }
   .brand { font-size: 11px; }
 
-  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding: 0 8px env(safe-area-inset-bottom); gap: 4px; background: color-mix(in srgb, var(--surface-1) 94%, transparent); backdrop-filter: blur(18px); border-top: 1px solid var(--hairline); }
-  nav button { flex: 1; flex-direction: column; justify-content: center; gap: 3px; font-size: 12px; min-height: var(--tabbar-h); padding: 0 4px; border-radius: 0; background: transparent; }
-  nav button svg { display: block; }
-  nav button:hover { background: transparent; }
-  nav button.nav-active { color: var(--primary-text); background: transparent; }
+  .topbar nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding: 0 8px env(safe-area-inset-bottom); gap: 4px; background: color-mix(in srgb, var(--surface-1) 94%, transparent); backdrop-filter: blur(18px); border-top: 1px solid var(--hairline); }
+  .topbar nav button { flex: 1; flex-direction: column; justify-content: center; gap: 3px; font-size: 12px; min-height: var(--tabbar-h); padding: 0 4px; border-radius: 0; background: transparent; }
+  .topbar nav button svg { display: block; }
+  .topbar nav button:hover { background: transparent; }
+  .topbar nav button.nav-active { color: var(--primary-text); background: transparent; }
 
   .onboarding, .workspace, .session-view { padding: 32px 18px; }
   .setup-grid { grid-template-columns: 1fr; margin-top: 36px; }
