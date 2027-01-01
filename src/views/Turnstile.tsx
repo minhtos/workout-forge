@@ -45,7 +45,7 @@ export function Turnstile({ siteKey, onToken, onLoadFail }: Props) {
         callback: onToken,
         'expired-callback': clear,
         'timeout-callback': clear,
-        'error-callback': clear,
+        'error-callback': () => { clear(); onLoadFail(true) },
       })
       remove = () => api.remove(id)
     }).catch(() => { if (!cancelled) onLoadFail(true) })

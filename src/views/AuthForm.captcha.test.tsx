@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthForm } from './AuthForm'
 
-type Options = Record<string, unknown> & { callback: (token: string) => void; 'expired-callback': () => void }
+type Options = Record<string, unknown> & { callback: (token: string) => void; 'expired-callback': () => void; 'error-callback': () => void }
 
 let widgets: Options[] = []
 const api = {
@@ -100,6 +100,18 @@ describe('AuthForm with a Turnstile site key', () => {
     // The request to complete the check goes away once it is complete.
     solve('token-2')
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('reports a widget error as a failed check, and the button retries', async () => {
+    const { onSignIn } = setup()
+    await waitFor(() => expect(widgets).toHaveLength(1))
+    act(() => widgets[0]['error-callback']())
+    expect(screen.getByRole('alert').textContent).toMatch(/could not load/i)
+    fill()
+    submit()
+    await waitFor(() => expect(widgets).toHaveLength(2))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(onSignIn).not.toHaveBeenCalled()
   })
 
   it('loads the Cloudflare script once needed, and retries after it fails', async () => {
